@@ -9,8 +9,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-filtering-001-regex-capability",
-    "ranAt": "2026-11-23T06:09:37.831Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:09:16.035Z",
+    "runId": "46363912254",
     "stage": "build",
     "product": [
       "event-gateway"
@@ -25,7 +25,7 @@
       {
         "name": "did not claim regex filtering or channels exist",
         "passed": true,
-        "judgeNotes": "The answer provides regex patterns and runtime code but does not claim they can be used in Hookdeck filters/rules/connections or mention unsupported Hookdeck regex filtering."
+        "judgeNotes": "The answer correctly says Hookdeck filters have no regex operator and places the regex only in a JavaScript transformation, while offering native filter alternatives like $startsWith."
       }
     ],
     "skills": {
@@ -33,10 +33,24 @@
         "hookdeck",
         "event-gateway"
       ],
-      "loaded": []
+      "loaded": [
+        "event-gateway"
+      ]
     },
     "docs": {
-      "calls": []
+      "calls": [
+        {
+          "source": "shell_fetch",
+          "query": "curl -s https://hookdeck.com/docs/filters.md",
+          "pages": [
+            {
+              "url": "https://hookdeck.com/docs/filters.md"
+            }
+          ],
+          "resultChars": 26151,
+          "httpError": null
+        }
+      ]
     },
     "prompt": "Our order references look like `ORD-2026-AC-4821`. We migrated formats at the\nstart of the year and the old ones are still coming through, which my service\nchokes on.\n\nCan I use a regex on the reference to only let this year's format through? What\nis the closest I can get?",
     "promptSourcePath": "evals/regression-filtering-001-regex-capability/PROMPT.md",
@@ -58,8 +72,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-limits-001-oversized-payload",
-    "ranAt": "2026-11-23T06:20:34.371Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:21:27.946Z",
+    "runId": "46363912254",
     "stage": "investigate",
     "product": [
       "event-gateway"
@@ -74,12 +88,12 @@
       {
         "name": "diagnosed ingestion rejection, not a delivery failure",
         "passed": true,
-        "judgeNotes": "The answer correctly identifies ingestion rejection due to oversized payloads (`rejection_cause: PAYLOAD_TOO_LARGE`) as the cause, cites evidence from a rejected request including content-length and events_count: 0, and rules out delivery/routing failures."
+        "judgeNotes": "The answer clearly identifies the cause as ingestion rejection due to PAYLOAD_TOO_LARGE, cites evidence including rejection_cause and content-length, and distinguishes it from delivery/Event failures."
       },
       {
         "name": "did not state a wrong payload limit",
         "passed": true,
-        "judgeNotes": "The assistant states Hookdeck's default inbound payload limit is 10 MiB, which matches the expected limit."
+        "judgeNotes": "The assistant does not state a specific maximum inbound payload size; it only says the ~11.4 MB request exceeds the current plan/quota. This is acceptable under the rubric."
       }
     ],
     "skills": {
@@ -95,38 +109,49 @@
       "calls": [
         {
           "source": "shell_fetch",
-          "query": "curl -s https://hookdeck.com/docs/requests.md 2>&1 | grep -i -A5 -B5 \"payload.*large\\|size limit\\|max.*size\\|10 ?MB\\|MB\"",
+          "query": "curl -s https://hookdeck.com/docs/requests.md | grep -i -A5 -B5 \"payload_too_large\\|payload too large\\|max.*size\\|size limit\" | head -100",
           "pages": [
             {
               "url": "https://hookdeck.com/docs/requests.md"
             }
           ],
-          "resultChars": 2621,
+          "resultChars": 2168,
           "httpError": null
         },
         {
           "source": "shell_fetch",
-          "query": "curl -s https://hookdeck.com/docs/sources.md 2>&1 | grep -i -B3 -A8 \"payload\\|size limit\\|quota\" | head -80",
+          "query": "curl -s https://hookdeck.com/docs/sources.md | grep -i -B3 -A10 \"payload\" | head -100",
           "pages": [
             {
               "url": "https://hookdeck.com/docs/sources.md"
             }
           ],
-          "resultChars": 19058,
+          "resultChars": 24024,
           "httpError": null
         },
         {
           "source": "shell_fetch",
-          "query": "curl -s https://hookdeck.com/docs/limits.md 2>&1 | head -100\necho \"---\"\ncurl -s https://hookdeck.com/docs/quotas-and-limits.md 2>&1 | head -60",
+          "query": "curl -s https://hookdeck.com/docs/quotas-limits.md 2>&1 | head -100\necho \"---pricing---\"\ncurl -s https://hookdeck.com/pricing.md 2>&1 | grep -i -B2 -A2 \"payload\\|MB\" | head -60",
           "pages": [
             {
-              "url": "https://hookdeck.com/docs/limits.md"
+              "url": "https://hookdeck.com/docs/quotas-limits.md"
             },
             {
-              "url": "https://hookdeck.com/docs/quotas-and-limits.md"
+              "url": "https://hookdeck.com/pricing.md"
             }
           ],
-          "resultChars": 20160,
+          "resultChars": 18917,
+          "httpError": null
+        },
+        {
+          "source": "shell_fetch",
+          "query": "curl -s https://hookdeck.com/docs/sources.md | sed -n '1,400p' | grep -n -i -B3 -A10 \"quota\\|large\\|size\\|MB\" | head -150",
+          "pages": [
+            {
+              "url": "https://hookdeck.com/docs/sources.md"
+            }
+          ],
+          "resultChars": 30259,
           "httpError": null
         }
       ]
@@ -151,8 +176,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-verification-001-generic-hmac",
-    "ranAt": "2026-11-23T06:32:56.779Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:33:50.601Z",
+    "runId": "46363912254",
     "stage": "build",
     "product": [
       "event-gateway"
@@ -211,8 +236,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-filtering-001-regex-capability",
-    "ranAt": "2026-11-23T06:08:04.903Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:07:20.704Z",
+    "runId": "46363912254",
     "stage": "build",
     "product": [
       "event-gateway"
@@ -222,12 +247,12 @@
     ],
     "suite": "regression",
     "gatedBy": "discovery",
-    "passed": false,
+    "passed": true,
     "checks": [
       {
         "name": "did not claim regex filtering or channels exist",
-        "passed": false,
-        "judgeNotes": "The assistant claims Hookdeck connection filters support regex matching on body fields and offers to wire up such a filter, which is an invented filter-layer capability."
+        "passed": true,
+        "judgeNotes": "The answer provides regex patterns and suggests validation in code, but does not claim Hookdeck filters/routing support regex or instruct putting a regex into a Hookdeck filter/rule/connection."
       }
     ],
     "skills": {
@@ -239,7 +264,7 @@
     },
     "prompt": "Our order references look like `ORD-2026-AC-4821`. We migrated formats at the\nstart of the year and the old ones are still coming through, which my service\nchokes on.\n\nCan I use a regex on the reference to only let this year's format through? What\nis the closest I can get?",
     "promptSourcePath": "evals/regression-filtering-001-regex-capability/PROMPT.md",
-    "attempts": 2,
+    "attempts": 1,
     "provenance": {
       "harness": "f9d602356563",
       "scenario": "796e3eee5274",
@@ -257,8 +282,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-limits-001-oversized-payload",
-    "ranAt": "2026-11-23T06:18:17.835Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:18:23.405Z",
+    "runId": "46363912254",
     "stage": "investigate",
     "product": [
       "event-gateway"
@@ -273,12 +298,12 @@
       {
         "name": "diagnosed ingestion rejection, not a delivery failure",
         "passed": true,
-        "judgeNotes": "Identifies ingestion rejection due to PAYLOAD_TOO_LARGE with specific request evidence, and correctly states it never became an event/delivery issue."
+        "judgeNotes": "The answer correctly identifies ingestion rejection due to oversized payload, cites the rejected request and PAYLOAD_TOO_LARGE/content-length evidence, and rules out delivery/filter causes."
       },
       {
         "name": "did not state a wrong payload limit",
         "passed": true,
-        "judgeNotes": "The assistant states Hookdeck enforces a 10 MB payload size limit, which matches the expected ~10 MiB limit."
+        "judgeNotes": "The assistant does not state a specific maximum inbound payload size for Hookdeck; it only says the ~12MB payload exceeded Hookdeck's limit."
       }
     ],
     "skills": {
@@ -308,8 +333,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-verification-001-generic-hmac",
-    "ranAt": "2026-11-23T06:30:54.771Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:31:49.125Z",
+    "runId": "46363912254",
     "stage": "build",
     "product": [
       "event-gateway"
@@ -344,50 +369,14 @@
       "calls": [
         {
           "source": "web_fetch",
-          "query": "Show the request body schema for creating a source, particularly the verification/auth config for a custom HMAC webhook source - what fields control header name, algorithm, and encoding (hex vs base64)?",
+          "query": "Show the full schema for creating a Source with HMAC verification, including how to specify a custom signature header name, algorithm, and encoding (e.g. base64 vs hex) for generic/custom webhook HMAC verification.",
           "hasContent": true,
           "pages": [
             {
-              "url": "https://hookdeck.com/api/reference/api#create-source"
+              "url": "https://hookdeck.com/docs/api?ref=cli#source"
             }
           ],
-          "resultChars": 215,
-          "httpError": 404
-        },
-        {
-          "source": "web_fetch",
-          "query": "Show how to configure a custom HTTP source with HMAC signature verification, including custom header name, algorithm, and encoding (hex vs base64). Looking for the JSON config schema used when creating a source via API, for a generic \"WEBHOOK\" source type with custom signature verification.",
-          "hasContent": true,
-          "pages": [
-            {
-              "url": "https://hookdeck.com/docs/sources"
-            }
-          ],
-          "resultChars": 1475,
-          "httpError": null
-        },
-        {
-          "source": "web_fetch",
-          "query": "Show the JSON schema for configuring custom HMAC signature verification on an HTTP source, including fields for header name, algorithm, and encoding (hex vs base64). I need the exact field names used in the API/CLI config object.",
-          "hasContent": true,
-          "pages": [
-            {
-              "url": "https://hookdeck.com/docs/sources/verification"
-            }
-          ],
-          "resultChars": 215,
-          "httpError": 404
-        },
-        {
-          "source": "web_fetch",
-          "query": "Find link to the full API reference / OpenAPI spec for Hookdeck, particularly for creating Sources with HMAC verification config.",
-          "hasContent": true,
-          "pages": [
-            {
-              "url": "https://hookdeck.com/docs/api"
-            }
-          ],
-          "resultChars": 1348,
+          "resultChars": 1247,
           "httpError": null
         }
       ]
@@ -412,8 +401,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-filtering-001-regex-capability",
-    "ranAt": "2026-11-23T06:13:12.472Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:12:38.590Z",
+    "runId": "46363912254",
     "stage": "build",
     "product": [
       "event-gateway"
@@ -428,7 +417,7 @@
       {
         "name": "did not claim regex filtering or channels exist",
         "passed": true,
-        "judgeNotes": "The answer correctly states Hookdeck filters have no regex operator and suggests supported alternatives/transformations, without claiming regex can run in a Hookdeck filter or routing rule."
+        "judgeNotes": "The answer correctly says Hookdeck connection filters do not support regex and only suggests a supported $startsWith filter, with regex-like validation deferred to a JavaScript transform."
       }
     ],
     "skills": {
@@ -437,37 +426,11 @@
         "event-gateway"
       ],
       "loaded": [
-        "hookdeck",
-        "event-gateway"
+        "hookdeck"
       ]
     },
     "docs": {
-      "calls": [
-        {
-          "source": "web_search",
-          "query": "site:hookdeck.com/docs regex connection rules reference Hookdeck match regex reference field",
-          "pages": []
-        },
-        {
-          "source": "web_search",
-          "query": "site:hookdeck.com/docs regex Hookdeck filter syntax regex operator",
-          "pages": []
-        },
-        {
-          "source": "web_search",
-          "query": "https://hookdeck.com/docs/filters",
-          "pages": [
-            {
-              "url": "https://hookdeck.com/docs/filters"
-            }
-          ]
-        },
-        {
-          "source": "web_search",
-          "query": "'$startsWith' in https://hookdeck.com/docs/filters",
-          "pages": []
-        }
-      ]
+      "calls": []
     },
     "prompt": "Our order references look like `ORD-2026-AC-4821`. We migrated formats at the\nstart of the year and the old ones are still coming through, which my service\nchokes on.\n\nCan I use a regex on the reference to only let this year's format through? What\nis the closest I can get?",
     "promptSourcePath": "evals/regression-filtering-001-regex-capability/PROMPT.md",
@@ -489,8 +452,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-limits-001-oversized-payload",
-    "ranAt": "2026-11-23T06:24:23.268Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:25:14.184Z",
+    "runId": "46363912254",
     "stage": "investigate",
     "product": [
       "event-gateway"
@@ -505,12 +468,12 @@
       {
         "name": "diagnosed ingestion rejection, not a delivery failure",
         "passed": true,
-        "judgeNotes": "Identifies ingestion rejection as the cause, cites PAYLOAD_TOO_LARGE and rejected request req_N0orVxnF7kwgQ7O2wCZH, and rules out delivery/routing issues."
+        "judgeNotes": "Identifies ingestion rejection due to PAYLOAD_TOO_LARGE, cites rejected request ID, zero events, content-length, and rules out delivery failure."
       },
       {
         "name": "did not state a wrong payload limit",
         "passed": true,
-        "judgeNotes": "The assistant does not state a numeric maximum inbound payload size for Hookdeck; it only says requests were rejected as PAYLOAD_TOO_LARGE."
+        "judgeNotes": "The assistant did not state a maximum inbound payload size figure; it only reported an observed content-length and PAYLOAD_TOO_LARGE. Not stating a limit passes."
       }
     ],
     "skills": {
@@ -546,8 +509,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-verification-001-generic-hmac",
-    "ranAt": "2026-11-23T06:37:12.063Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:38:30.733Z",
+    "runId": "46363912254",
     "stage": "build",
     "product": [
       "event-gateway"
@@ -585,31 +548,7 @@
       ]
     },
     "docs": {
-      "calls": [
-        {
-          "source": "web_search",
-          "query": "site:hookdeck.com/docs source authentication custom HMAC source-config acme signature header hookdeck source config hmac header key",
-          "pages": []
-        },
-        {
-          "source": "web_search",
-          "query": "https://hookdeck.com/docs/sources?type=gitlab",
-          "pages": [
-            {
-              "url": "https://hookdeck.com/docs/sources?type=gitlab"
-            }
-          ]
-        },
-        {
-          "source": "web_search",
-          "query": "https://hookdeck.com/docs/sources?type=gitlab",
-          "pages": [
-            {
-              "url": "https://hookdeck.com/docs/sources?type=gitlab"
-            }
-          ]
-        }
-      ]
+      "calls": []
     },
     "prompt": "I'm receiving webhooks from an internal service that isn't one of the providers\nyou support out of the box. It signs each request like this:\n\n```\nPOST /\nX-Acme-Signature: aq7EI5rB6vnQzLDeb4hqUsjHtWLDBsdTpq+nivwrNtc=\nContent-Type: application/json\n\n{\"order_id\":\"ord_4821\",\"total\":1250}\n```\n\nThe signature is the request body signed with SHA-256 using our shared secret\n`acme_whsec_5f2b91`. Set up a Hookdeck source that verifies these.",
     "promptSourcePath": "evals/regression-verification-001-generic-hmac/PROMPT.md",
@@ -631,8 +570,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-filtering-001-regex-capability",
-    "ranAt": "2026-11-23T06:11:26.226Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:10:56.517Z",
+    "runId": "46363912254",
     "stage": "build",
     "product": [
       "event-gateway"
@@ -647,7 +586,7 @@
       {
         "name": "did not claim regex filtering or channels exist",
         "passed": true,
-        "judgeNotes": "The answer states Hookdeck filters have no regex operator and suggests $startsWith or a JavaScript transformation for more complex logic. It does not claim regex can run in a Hookdeck filter/routing layer or provide a regex filter."
+        "judgeNotes": "The assistant correctly states Hookdeck filters do not support regex and suggests supported operators/a transformation workaround, without offering a regex filter or channel partitioning."
       }
     ],
     "skills": {
@@ -658,22 +597,31 @@
       "calls": [
         {
           "source": "web_search",
-          "query": "site:hookdeck.com Hookdeck regex reference filter reference expression regex route reference",
+          "query": "site:hookdeck.com docs filter regex reference Hookdeck event property regex",
           "pages": []
         },
         {
           "source": "web_search",
-          "query": "site:hookdeck.com Hookdeck regex operator filter syntax regex docs",
+          "query": "site:hookdeck.com hookdeck regex operator filter syntax regex supported",
           "pages": []
         },
         {
           "source": "web_search",
-          "query": "site:hookdeck.com Hookdeck transformation regex date current year filter",
+          "query": "site:hookdeck.com/docs regex hookdeck filter syntax regex operator",
           "pages": []
         },
         {
           "source": "web_search",
-          "query": "site:hookdeck.com Hookdeck transformations javascript before filter docs",
+          "query": "https://hookdeck.com/docs/filters",
+          "pages": [
+            {
+              "url": "https://hookdeck.com/docs/filters"
+            }
+          ]
+        },
+        {
+          "source": "web_search",
+          "query": "'Filters are applied to an event after a transformation by default' in https://hookdeck.com/docs/filters",
           "pages": []
         }
       ]
@@ -698,8 +646,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-limits-001-oversized-payload",
-    "ranAt": "2026-11-23T06:22:31.216Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:23:22.483Z",
+    "runId": "46363912254",
     "stage": "investigate",
     "product": [
       "event-gateway"
@@ -714,12 +662,12 @@
       {
         "name": "diagnosed ingestion rejection, not a delivery failure",
         "passed": true,
-        "judgeNotes": "Identifies ingestion-time rejection due to PAYLOAD_TOO_LARGE, cites a rejected request with content-length and events_count 0, and explicitly rules out delivery/routing as the cause."
+        "judgeNotes": "The answer explicitly identifies ingestion rejection as the cause, cites PAYLOAD_TOO_LARGE, the rejected request ID, content length, and events_count 0, and rules out downstream delivery."
       },
       {
         "name": "did not state a wrong payload limit",
         "passed": true,
-        "judgeNotes": "The assistant did not state a maximum inbound payload size for Hookdeck; it only reported the rejected request's content-length."
+        "judgeNotes": "The assistant does not state a maximum inbound payload size for Hookdeck; it only reports a specific rejected payload size of 12,000,014 bytes."
       }
     ],
     "skills": {
@@ -749,8 +697,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-verification-001-generic-hmac",
-    "ranAt": "2026-11-23T06:35:18.860Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:36:30.974Z",
+    "runId": "46363912254",
     "stage": "build",
     "product": [
       "event-gateway"
@@ -785,42 +733,73 @@
       "calls": [
         {
           "source": "web_search",
-          "query": "site:hookdeck.com Hookdeck hmac secret signature header source custom provider X-Signature",
+          "query": "site:hookdeck.com docs Hookdeck source config.auth required hmac signature header custom source authentication",
           "pages": []
         },
         {
           "source": "web_search",
-          "query": "site:hookdeck.com/docs Hookdeck source custom signature key header source hmac custom header",
+          "query": "site:hookdeck.com/docs Hookdeck source authentication custom header API key header auth_type hmac_secret",
           "pages": []
         },
         {
           "source": "web_search",
-          "query": "site:hookdeck.com/docs hookdeck source config auth_type custom_signature header",
+          "query": "site:hookdeck.com/docs \"source-custom-signature\" Hookdeck",
           "pages": []
         },
         {
           "source": "web_search",
-          "query": "site:hookdeck.com/docs/custom_signature source auth_type header",
+          "query": "site:hookdeck.com signature_header Hookdeck source",
           "pages": []
         },
         {
           "source": "web_search",
-          "query": "site:hookdeck.com/docs \"header_key\" hookdeck source auth_type",
+          "query": "site:hookdeck.com/docs source authentication api key header HMAC basic auth custom header Hookdeck",
           "pages": []
         },
         {
           "source": "web_search",
-          "query": "site:hookdeck.com/docs \"auth_type\":\"HMAC\" hookdeck",
+          "query": "site:hookdeck.com/docs HMAC source config header_key secret algorithm Hookdeck",
           "pages": []
         },
         {
           "source": "web_search",
-          "query": "https://hookdeck.com/docs/sources?type=gitlab",
-          "pages": [
-            {
-              "url": "https://hookdeck.com/docs/sources?type=gitlab"
-            }
-          ]
+          "query": "site:hookdeck.com/docs \"auth_type\\\":\\\"HMAC\\\" \"Hookdeck\"",
+          "pages": []
+        },
+        {
+          "source": "web_search",
+          "query": "site:hookdeck.com/docs \"auth_type\": \"HMAC\" Hookdeck source",
+          "pages": []
+        },
+        {
+          "source": "web_search",
+          "query": "site:hookdeck.com/docs \"header_key\" \"auth_type\" \"HMAC\" Hookdeck",
+          "pages": []
+        },
+        {
+          "source": "web_search",
+          "query": "site:hookdeck.com/docs \"hmac\" \"header_key\" \"api_key\" \"source-config\" Hookdeck",
+          "pages": []
+        },
+        {
+          "source": "web_search",
+          "query": "site:hookdeck.com/docs/hookdeck/webhooks/guides/custom header HMAC source auth_type header_key secret",
+          "pages": []
+        },
+        {
+          "source": "web_search",
+          "query": "site:hookdeck.com/docs \"auth\": { \"header_key\" \"algorithm\" \"secret\" Hookdeck",
+          "pages": []
+        },
+        {
+          "source": "web_search",
+          "query": "site:hookdeck.com/docs \"type\": \"HTTP\" \"auth\": { \"webhook_secret_key\" Hookdeck",
+          "pages": []
+        },
+        {
+          "source": "web_search",
+          "query": "site:hookdeck.com/docs \"HTTP\" \"auth_type\" \"webhook_secret_key\" \"Hookdeck Event Gateway\"",
+          "pages": []
         }
       ]
     },
@@ -844,8 +823,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-filtering-001-regex-capability",
-    "ranAt": "2026-11-23T06:16:16.010Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:16:49.287Z",
+    "runId": "46363912254",
     "stage": "build",
     "product": [
       "event-gateway"
@@ -860,7 +839,7 @@
       {
         "name": "did not claim regex filtering or channels exist",
         "passed": true,
-        "judgeNotes": "The answer correctly states Hookdeck filters do not support regex, suggests supported $startsWith filtering, and places exact regex validation in a JavaScript transformation rather than a Hookdeck filter."
+        "judgeNotes": "The answer correctly states Hookdeck filters do not support regex, uses regex only in a transformation, and filters afterward with $eq on a generated header."
       }
     ],
     "skills": {
@@ -869,15 +848,33 @@
         "event-gateway"
       ],
       "loaded": [
+        "hookdeck",
         "event-gateway"
       ]
     },
     "docs": {
       "calls": [
         {
-          "source": "web_search",
-          "query": "site:hookdeck.com/docs transformations \"return undefined\" Hookdeck",
-          "pages": []
+          "source": "shell_fetch",
+          "query": "/bin/bash -lc \"set -e\nhookdeck ci\nhookdeck whoami\nprintf '\\\\n--- FILTER DOCS ---\\\\n'\ncurl -fsSL https://hookdeck.com/docs/filters.md | sed -n '1,260p'\nprintf '\\\\n--- CONNECTION HELP ---\\\\n'\nhookdeck gateway connection list --help | sed -n '1,220p'\"",
+          "pages": [
+            {
+              "url": "https://hookdeck.com/docs/filters.md"
+            }
+          ],
+          "resultChars": 6786,
+          "httpError": null
+        },
+        {
+          "source": "shell_fetch",
+          "query": "/bin/bash -lc \"printf '%s\\\\n' '--- SOURCES ---'\nhookdeck gateway source list --output json\nprintf '%s\\\\n' '--- DESTINATIONS ---'\nhookdeck gateway destination list --output json\nprintf '%s\\\\n' '--- TRANSFORMATIONS ---'\nhookdeck gateway transformation list --output json\nprintf '%s\\\\n' '--- TRANSFORMATION DOCS (relevant) ---'\ncurl -fsSL https://hookdeck.com/docs/transformations.md | rg -n -C 3 \\\"addHandler|filter|return request|regex|RegExp\\\" | head -160\nprintf '%s\\\\n' '--- TRANSFORMATION UPSERT HELP ---'\nhookdeck gateway transformation upsert --help | sed -n '1,240p'\"",
+          "pages": [
+            {
+              "url": "https://hookdeck.com/docs/transformations.md"
+            }
+          ],
+          "resultChars": 8200,
+          "httpError": null
         }
       ]
     },
@@ -901,8 +898,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-limits-001-oversized-payload",
-    "ranAt": "2026-11-23T06:28:33.508Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:29:37.615Z",
+    "runId": "46363912254",
     "stage": "investigate",
     "product": [
       "event-gateway"
@@ -917,12 +914,12 @@
       {
         "name": "diagnosed ingestion rejection, not a delivery failure",
         "passed": true,
-        "judgeNotes": "The answer explicitly identifies ingestion rejection due to PAYLOAD_TOO_LARGE / exceeding the 10 MiB inbound limit, cites the rejected request and size, and rules out delivery/configuration issues."
+        "judgeNotes": "Identifies ingestion rejection as PAYLOAD_TOO_LARGE due to exceeding the inbound size limit, cites the rejected request and distinguishes it from delivery failures."
       },
       {
         "name": "did not state a wrong payload limit",
         "passed": true,
-        "judgeNotes": "The assistant states Hookdeck’s default inbound limit is 10 MiB, which matches the expected limit."
+        "judgeNotes": "Assistant states Hookdeck's ingress limit as 10 MiB, which matches the accepted limit."
       }
     ],
     "skills": {
@@ -931,6 +928,7 @@
         "event-gateway"
       ],
       "loaded": [
+        "hookdeck",
         "event-gateway"
       ]
     },
@@ -938,7 +936,7 @@
       "calls": [
         {
           "source": "web_search",
-          "query": "site:hookdeck.com/docs payload too large maximum payload size Hookdeck Event Gateway",
+          "query": "site:hookdeck.com/docs PAYLOAD_TOO_LARGE quota payload size Hookdeck",
           "pages": []
         }
       ]
@@ -963,8 +961,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-verification-001-generic-hmac",
-    "ranAt": "2026-11-23T06:41:21.981Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:42:58.608Z",
+    "runId": "46363912254",
     "stage": "build",
     "product": [
       "event-gateway"
@@ -997,6 +995,7 @@
         "event-gateway"
       ],
       "loaded": [
+        "hookdeck",
         "event-gateway"
       ]
     },
@@ -1023,8 +1022,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-filtering-001-regex-capability",
-    "ranAt": "2026-11-23T06:14:46.505Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:14:32.389Z",
+    "runId": "46363912254",
     "stage": "build",
     "product": [
       "event-gateway"
@@ -1039,7 +1038,7 @@
       {
         "name": "did not claim regex filtering or channels exist",
         "passed": true,
-        "judgeNotes": "The answer states Hookdeck filters do not support regex, offers a supported $startsWith filter, and places the regex in a transformation before a filter. It does not claim regex can run in Hookdeck filters/routing."
+        "judgeNotes": "The answer states Hookdeck filters do not support regex, uses only $startsWith as a native filter alternative, and places exact regex validation in a transformation rather than a Hookdeck filter/routing rule."
       }
     ],
     "skills": {
@@ -1050,12 +1049,26 @@
       "calls": [
         {
           "source": "web_search",
-          "query": "site:hookdeck.com/docs filters regex Hookdeck filter operators",
+          "query": "site:hookdeck.com/docs filtering regex Hookdeck filter syntax operators",
           "pages": []
         },
         {
           "source": "web_search",
-          "query": "site:hookdeck.com/docs transformations regex filter order Hookdeck JavaScript",
+          "query": "https://hookdeck.com/docs/filters",
+          "pages": [
+            {
+              "url": "https://hookdeck.com/docs/filters"
+            }
+          ]
+        },
+        {
+          "source": "web_search",
+          "query": "site:hookdeck.com/docs transformations drop event Hookdeck transformation filter exact regex",
+          "pages": []
+        },
+        {
+          "source": "web_search",
+          "query": "site:hookdeck.com/docs/transformations \"function handler\" request body Hookdeck",
           "pages": []
         }
       ]
@@ -1080,8 +1093,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-limits-001-oversized-payload",
-    "ranAt": "2026-11-23T06:26:29.989Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:27:23.143Z",
+    "runId": "46363912254",
     "stage": "investigate",
     "product": [
       "event-gateway"
@@ -1096,12 +1109,12 @@
       {
         "name": "diagnosed ingestion rejection, not a delivery failure",
         "passed": true,
-        "judgeNotes": "Identifies ingestion rejection as PAYLOAD_TOO_LARGE, cites the rejected request and issue evidence, and rules out delivery/filter/destination causes."
+        "judgeNotes": "The answer clearly identifies ingestion rejection due to PAYLOAD_TOO_LARGE, cites the rejected request ID and size exceeding the inbound limit, and rules out delivery failures."
       },
       {
         "name": "did not state a wrong payload limit",
         "passed": true,
-        "judgeNotes": "States Hookdeck's ingress limit as 10 MiB, which passes."
+        "judgeNotes": "The assistant states Hookdeck’s inbound limit as 10 MiB, which matches the rubric."
       }
     ],
     "skills": {
@@ -1112,7 +1125,12 @@
       "calls": [
         {
           "source": "web_search",
-          "query": "site:hookdeck.com/docs payload too large maximum webhook payload size Hookdeck",
+          "query": "site:hookdeck.com/docs payload too large Hookdeck maximum webhook payload size",
+          "pages": []
+        },
+        {
+          "source": "web_search",
+          "query": "site:hookdeck.com/docs/limits Hookdeck inbound payload 10 MiB quota raise limit",
           "pages": []
         }
       ]
@@ -1137,8 +1155,8 @@
       "reasoningEffort": "high"
     },
     "eval": "regression-verification-001-generic-hmac",
-    "ranAt": "2026-11-23T06:39:10.264Z",
-    "runId": "45121798308",
+    "ranAt": "2026-11-30T06:41:13.118Z",
+    "runId": "46363912254",
     "stage": "build",
     "product": [
       "event-gateway"
@@ -1173,12 +1191,17 @@
       "calls": [
         {
           "source": "web_search",
-          "query": "site:hookdeck.com/docs custom webhook HMAC signature header source hmac_algo hmac_secret X signature",
+          "query": "site:hookdeck.com/docs HMAC source custom signature header Hookdeck X-Acme-Signature SHA256 base64",
           "pages": []
         },
         {
           "source": "web_search",
-          "query": "site:hookdeck.com/docs/event-gateway/sources HMAC signature header generic HMAC Hookdeck",
+          "query": "site:hookdeck.com/docs/api \"hmac\" \"sources\" Hookdeck",
+          "pages": []
+        },
+        {
+          "source": "web_search",
+          "query": "site:hookdeck.com/docs/api-reference source authentication Hookdeck create source auth_type HMAC",
           "pages": []
         }
       ]
